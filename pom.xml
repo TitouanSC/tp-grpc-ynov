@@ -12,5 +12,6 @@
     <modules>
         <module>shop-proto</module>
         <module>catalog-service</module>
+        <module>inventory-service</module>
     </modules>
 </project>
