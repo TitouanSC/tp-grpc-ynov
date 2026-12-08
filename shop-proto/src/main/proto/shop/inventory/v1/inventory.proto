@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package shop.inventory.v1;
+
+import "shop/common/v1/common.proto";
+
+option java_multiple_files = true;
+option java_package = "fr.ynov.shop.inventory.v1";
+option java_outer_classname = "InventoryProto";
+
+service InventoryService {
+  // Unary : quantite disponible (0 pour une reference inconnue).
+  rpc GetStock(GetStockRequest) returns (StockLevel);
+
+  // Unary : reserve une ou plusieurs lignes en "tout ou rien".
+  // FAILED_PRECONDITION si une ligne n'a pas assez de stock (aucune ligne n'est alors reservee),
+  // INVALID_ARGUMENT si la demande est incoherente (aucune ligne, SKU vide, quantite <= 0).
+  rpc Reserve(ReserveRequest) returns (ReserveResponse);
+
+  // Client streaming : le client envoie des lignes de reapprovisionnement, puis recoit un bilan.
+  rpc Restock(stream shop.common.v1.SkuQuantity) returns (RestockSummary);
+}
+
+message GetStockRequest {
+  string sku = 1;
+}
+
+message StockLevel {
+  string sku = 1;
+  int32 quantity = 2;
+}
+
+message ReserveRequest {
+  repeated shop.common.v1.SkuQuantity items = 1;
+}
+
+message Reservation {
+  string reservation_id = 1;
+  string sku = 2;
+  int32 quantity = 3;           // quantite reservee
+  int32 remaining_quantity = 4; // stock restant apres reservation
+}
+
+message ReserveResponse {
+  repeated Reservation reservations = 1; // une reservation par ligne, dans l'ordre de la demande
+}
+
+message RestockSummary {
+  int32 line_count = 1;               // nombre de lignes recues
+  int32 total_units = 2;              // total des unites ajoutees
+  repeated StockLevel final_levels = 3; // niveau final de chaque reference concernee
+}

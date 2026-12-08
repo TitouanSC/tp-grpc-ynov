@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package shop.common.v1;
+
+option java_multiple_files = true;
+option java_package = "fr.ynov.shop.common.v1";
+option java_outer_classname = "CommonProto";
+
+// Montant monetaire sans virgule flottante : exprime en plus petite unite (centimes).
+// Exemple : 32,90 EUR => { currency: "EUR", amount_minor: 3290 }
+message Money {
+  string currency = 1;      // code ISO 4217, ex. "EUR"
+  int64 amount_minor = 2;   // montant en centimes
+}
+
+// Une ligne "reference + quantite", reutilisee par le stock et les commandes.
+message SkuQuantity {
+  string sku = 1;
+  int32 quantity = 2;
+}
